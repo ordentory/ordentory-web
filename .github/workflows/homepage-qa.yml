@@ -16,30 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify public ORDENTORY prelaunch home
+      - name: Verify public ORDENTORY product catalogue (prelaunch)
         shell: bash
         run: |
           set -euo pipefail
-          grep -q "서비스 개발 중" index.html
-          grep -q "복잡한 재고와 주문 관리" index.html
-          grep -q "ORDENTORY PLATFORM" index.html
-          grep -q "발주·입출고" index.html
-          grep -q "주문관리" index.html
-          grep -q "조직관리" index.html
-          grep -q "Windows · 지원 예정" index.html
-          grep -q "모바일 · 지원 예정" index.html
-          grep -q 'name="robots" content="noindex,nofollow,noarchive"' index.html
-          grep -q "286-34-01739" index.html
-          grep -q "070-7594-2101" index.html
-          grep -q 'href="/terms.html"' index.html
-          grep -q 'href="/privacy.html"' index.html
-          grep -q 'href="/refund.html"' index.html
-          ! grep -q '169,000원' index.html
-          ! grep -q 'PG 심사' index.html
-          ! grep -q 'href="/checkout.html"' index.html
-          ! grep -q 'hero-home.webp' index.html
-          test -f assets/images/brand/ordentory-logo.webp
-          test "$(tr -d '\r\n' < CNAME)" = "ordentory.kr"
+          bash scripts/check-prelaunch-home.sh
       - name: Verify Toss review checkout is accessible but noindex
         shell: bash
         run: |
