@@ -2,24 +2,26 @@
 
 ORDENTORY 공식 웹사이트 저장소.
 
-## 현재 Production 상태
+## 홈페이지 공개 범위
 
-현재 `ordentory.kr`은 정식 판매 오픈 전 **prelaunch one-page**만 공개한다.
+`ordentory.kr` 첫 화면은 정식 판매 전 브랜드·제품 소개 사이트다.
 
-- 공개 홈: `index.html`
-- 검색엔진: `noindex,nofollow,noarchive`
-- `manual.html`은 구매자용 설치/매뉴얼 안내 페이지로 공개
-- `checkout.html`, `trial.html`, 결제 결과·약관 관련 기존 판매 경로는 현재 `/`로 즉시 이동
-- Toss 실결제와 웹 Trial 발급은 공개하지 않음
-- 현재 CI의 기준은 `.github/workflows/homepage-qa.yml`
+- 정적 진입점은 `index.html`이다. 홈, 제품 목록, 라이트 상세, 개발 중인 제품, 고객지원이 있다.
+- 오덴토리 라이트는 판매 준비 중이다. 실제 프로그램 화면은 예시 데이터가 들어간 캡처이고, 준비 중인 통합 플랫폼은 별도 제품이다.
+- 홈에서 회원가입, 결제, 마이페이지, 견적 발급을 열지 않는다. 판매 서버 검수와 운영 견적 양식 확정 뒤 별도로 연결한다.
+- 회사와 고객지원 정보, 기존 이용약관·개인정보처리방침·환불 안내, 기존 Inventory 구매자의 `manual.html`은 보존한다.
+- 기존 checkout, trial, 결제 결과 파일과 DNS는 이 홈페이지 변경 범위에 포함되지 않는다.
+- 검색엔진 제어는 기존 `noindex,nofollow,noarchive` 및 `robots.txt`를 유지한다.
 
-향후 자사몰을 열 때는 숨겨둔 checkout/trial/payment/customer 코드를 현재 Backend API와 다시 E2E 검증한 뒤 별도 PR로 활성화한다.
+## 검수와 반영
 
-과거 공개형 홈페이지를 전제로 하던 Playwright/source 검증 스크립트는 prelaunch 전환 후 제거했다. 현재 Production 검증 기준과 맞지 않는 오래된 QA를 다시 사용하지 않는다.
+1. `bash scripts/check-prelaunch-home.sh`로 공개 홈페이지를 확인한다. PR의 `homepage-qa.yml`은 별도로 기존 결제 검수 파일과 법적 고지, 안내 페이지를 확인한다.
+2. 배포는 기존 `Deploy ORDENTORY Web to Gabia` 흐름을 따른다. 검수한 변경을 병합한 뒤 해당 운영 배포를 별도로 실행한다. 소개 페이지 변경만 병합해도 이 배포 작업이 자동으로 실행되는 설정은 아니다.
+3. 공개 후 첫 화면, 라이트 상세, 실제 화면 확대, 개발 중인 제품, 고객지원 및 기존 고지 링크를 확인한다. 되돌릴 때는 홈 변경을 되돌리고 같은 배포 경로를 사용한다.
 
 ## 운영 원칙
 
 - 결제 성공 여부를 브라우저만 보고 라이선스를 발급하지 않는다.
 - 유료 구매는 Backend가 검증한 결제/주문 → Order Gateway → Order/Customer/License 연결을 통해 처리한다.
-- 현재 판매 모듈은 Inventory v1.0.0이다.
-- 향후 모듈은 실제 출시 전까지 가격·권한·출시일을 확정적으로 표시하지 않는다.
+- 기존 Inventory 판매·설치 파일과 라이트의 판매 준비는 별개로 관리한다.
+- 향후 제품은 검증된 정보와 실제 판매 범위만 공개한다.
