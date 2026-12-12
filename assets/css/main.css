@@ -12,7 +12,12 @@
   --navy-soft: #263244;
   --blue: #125c57;
   --blue-strong: #125c57;
-  --blue-soft: #eaf1ff;
+  --blue-soft: #e8f3f1;
+  /* 오덴토리 대표색(2026-12-12) */
+  --brand: #125c57;
+  --brand-hover: #0d4a46;
+  --brand-press: #0a3c39;
+  --brand-soft: #e8f3f1;
   --success: #166534;
   --success-soft: #dcfce7;
   --warning: #b54708;
@@ -111,8 +116,9 @@ img, video { display: block; max-width: 100%; }
   transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
 }
 .button:hover { transform: translateY(-1px); }
-.button-primary { color: #fff; background: var(--ink-strong); }
-.button-primary:hover { background: var(--navy-soft); }
+.button-primary { color: #fff; background: var(--brand); }
+.button-primary:hover { background: var(--brand-hover); }
+.button-primary:active { background: var(--brand-press); }
 .button-secondary { border-color: #d7dee9; color: #334155; background: #fff; }
 .button-secondary:hover { border-color: #b8c4d3; }
 .button-light { color: var(--ink-strong); background: #fff; }
