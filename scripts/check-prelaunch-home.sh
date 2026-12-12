@@ -35,7 +35,7 @@ if grep -En 'href="/[a-z-]+-2026-10-07\.html"' ./*.html; then
   echo 'Pages must not link to archived policy copies.' >&2
   exit 1
 fi
-grep -Fq 'href="/assets/lite/home.css"' index.html
+grep -Eq 'href="/assets/lite/home\.css(\?v=[0-9A-Za-z-]+)?"' index.html
 grep -Fq 'src="/assets/lite/home.js"' index.html
 grep -Fq 'data-zoom="200"' index.html
 grep -Fq 'src="/assets/lite/02-stock.png"' index.html
