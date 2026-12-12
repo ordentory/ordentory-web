@@ -1,0 +1,19 @@
+# 옛 제품(실판매·구매 고객 없음) 판매·결제·설치 화면과 전용 파일은 2026-12-12 폐기했다.
+# 서버에서 파일을 지운 뒤에도 호스팅 기본 오류 페이지로 리다이렉트하지 않고 410 Gone으로 응답한다.
+# /refund.html은 현재 이용약관·개인정보처리방침이 링크하므로 폐기하지 않는다.
+ErrorDocument 410 "Gone"
+Redirect gone /checkout.html
+Redirect gone /payment-success.html
+Redirect gone /payment-fail.html
+Redirect gone /manual.html
+Redirect gone /trial.html
+Redirect gone /preview.html
+Redirect gone /assets/js/checkout.js
+Redirect gone /assets/js/payment-success.js
+Redirect gone /assets/js/trial.js
+Redirect gone /assets/js/main.js
+Redirect gone /assets/css/checkout.css
+Redirect gone /assets/images/product/hero-home.webp
+Redirect gone /assets/images/product/product-registration.webp
+Redirect gone /assets/images/product/purchase-receipt.webp
+Redirect gone /assets/images/product/stock-ledger.webp
