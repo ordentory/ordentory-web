@@ -18,6 +18,9 @@ jobs:
     env:
       GABIA_HOST: 211.47.74.75
       GABIA_USER: ordentoryweb
+      # 2026-12-12 폐기한 옛 판매·결제·설치 화면과 전용 파일(개별 경로만 삭제, 디렉터리 일괄 삭제 금지).
+      # /refund.html은 현재 이용약관·개인정보처리방침이 링크하므로 제외.
+      RETIRED_FILES: "checkout.html payment-success.html payment-fail.html manual.html trial.html preview.html assets/js/checkout.js assets/js/payment-success.js assets/js/trial.js assets/js/main.js assets/css/checkout.css assets/images/product/hero-home.webp assets/images/product/product-registration.webp assets/images/product/purchase-receipt.webp assets/images/product/stock-ledger.webp"
     steps:
       - uses: actions/checkout@v4
 
@@ -26,12 +29,17 @@ jobs:
         run: |
           set -euo pipefail
           test -f index.html
-          test -f checkout.html
           test -f terms.html
           test -f privacy.html
           test -f refund.html
           test -f robots.txt
+          test -s favicon.ico
+          test -f .htaccess
           test -d assets
+          for f in $RETIRED_FILES; do
+            if test -e "$f"; then echo "Retired file is still in the source: $f" >&2; exit 1; fi
+            grep -Fxq "Redirect gone /$f" .htaccess
+          done
 
       - name: Install SSH password helper
         shell: bash
@@ -60,8 +68,24 @@ jobs:
             -o PreferredAuthentications=password \
             -o PubkeyAuthentication=no \
             -- \
-            *.html robots.txt assets \
+            *.html robots.txt favicon.ico .htaccess assets \
             "$GABIA_USER@$GABIA_HOST:www_root/"
+
+      - name: Remove retired files from server
+        shell: bash
+        env:
+          SSHPASS: ${{ secrets.GABIA_SFTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          remote='set -e; cd www_root;'
+          for f in $RETIRED_FILES; do
+            remote+=" if test -f '$f'; then rm -f -- '$f'; echo 'REMOVED $f'; else echo 'ABSENT $f'; fi;"
+          done
+          sshpass -e ssh \
+            -o PreferredAuthentications=password \
+            -o PubkeyAuthentication=no \
+            "$GABIA_USER@$GABIA_HOST" \
+            "$remote"
 
       - name: Verify remote site files
         shell: bash
@@ -73,4 +97,30 @@ jobs:
             -o PreferredAuthentications=password \
             -o PubkeyAuthentication=no \
             "$GABIA_USER@$GABIA_HOST" \
-            'set -e; cd www_root; test -f index.html; test -f checkout.html; test -f terms.html; test -f privacy.html; test -f refund.html; test -f robots.txt; test -d assets; echo GABIA_DEPLOY_OK'
+            "set -e; cd www_root; test -f index.html; test -f terms.html; test -f privacy.html; test -f refund.html; test -f robots.txt; test -s favicon.ico; test -f .htaccess; test -d assets; for f in $RETIRED_FILES; do test ! -e \"\$f\"; done; echo GABIA_DEPLOY_OK"
+
+      - name: Verify public site responses
+        shell: bash
+        env:
+          SSHPASS: ${{ secrets.GABIA_SFTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          bad=0
+          for p in / /terms.html /privacy.html /refund.html /favicon.ico /robots.txt /assets/lite/home.css /assets/lite/home.js /assets/lite/02-stock.png /assets/css/main.css /assets/css/legal.css /assets/images/brand/ordentory-logo.png; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://ordentory.kr$p")
+            echo "$code $p"
+            if test "$code" != 200; then bad=1; fi
+          done
+          if test "$bad" != 0; then
+            # 공개 화면이 열리지 않으면 이번에 추가한 .htaccess만 걷어내 이전 응답 방식으로 되돌린다.
+            sshpass -e ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no \
+              "$GABIA_USER@$GABIA_HOST" 'rm -f -- www_root/.htaccess; echo HTACCESS_REMOVED'
+            echo 'Public pages failed after deploy; .htaccess was removed.' >&2
+            exit 1
+          fi
+          for f in $RETIRED_FILES; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://ordentory.kr/$f")
+            echo "$code /$f"
+            case "$code" in 404|410) ;; *) bad=1 ;; esac
+          done
+          test "$bad" = 0

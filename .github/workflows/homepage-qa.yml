@@ -21,28 +21,6 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/check-prelaunch-home.sh
-      - name: Verify Toss review checkout is accessible but noindex
-        shell: bash
-        run: |
-          set -euo pipefail
-          grep -q 'name="robots" content="noindex,nofollow,noarchive"' checkout.html
-          ! grep -q 'http-equiv="refresh"' checkout.html
-          ! grep -q 'location.replace("/")' checkout.html
-          grep -q 'https://js.tosspayments.com/v2/standard' checkout.html
-          grep -q 'data-store-payments-enabled="false"' checkout.html
-          grep -q 'disabled aria-disabled="true"' checkout.html
-          grep -q 'PG 심사 진행 중' checkout.html
-          grep -q 'STORE_PAYMENTS_ENABLED' assets/js/checkout.js
-          grep -q 'REVIEW_DISABLED_MESSAGE' assets/js/checkout.js
-          grep -q '169,000원' checkout.html
-          grep -q '199,000원' checkout.html
-          grep -q '영구 사용권' checkout.html
-          grep -q '최대 2PC' checkout.html
-          grep -q '286-34-01739' checkout.html
-          grep -q '070-7594-2101' checkout.html
-          grep -q '/terms.html' checkout.html
-          grep -q '/privacy.html' checkout.html
-          grep -q '/refund.html' checkout.html
       - name: Verify legal policies are review-accessible
         shell: bash
         run: |
@@ -60,33 +38,25 @@ jobs:
           grep -q "계약내용에 관한 서면을 받은 날부터 7일 이내" refund.html
           ! grep -q "통신판매업 신고" terms.html
           ! grep -q "통신판매업 신고" privacy.html
-      - name: Verify payment result routes are available for test flow
+      - name: Verify retired legacy sales routes stay out
         shell: bash
         run: |
           set -euo pipefail
-          for f in payment-success.html payment-fail.html; do
-            grep -q 'name="robots" content="noindex,nofollow,noarchive"' "$f"
-            ! grep -q 'http-equiv="refresh"' "$f"
-            ! grep -q 'location.replace("/")' "$f"
+          # 옛 제품(실판매·구매 고객 없음)의 판매·결제·설치 화면과 전용 파일은 2026-12-12 폐기.
+          for f in checkout.html payment-success.html payment-fail.html manual.html trial.html preview.html assets/js/checkout.js assets/js/payment-success.js assets/js/trial.js assets/js/main.js assets/css/checkout.css assets/images/product/hero-home.webp assets/images/product/product-registration.webp assets/images/product/purchase-receipt.webp assets/images/product/stock-ledger.webp; do
+            if test -e "$f"; then echo "Retired file returned: $f" >&2; exit 1; fi
+            grep -Fxq "Redirect gone /$f" .htaccess
           done
-          grep -q 'assets/js/payment-success.js' payment-success.html
-          grep -q 'checkout.html' payment-fail.html
-      - name: Verify public Trial remains hidden
+          if grep -En 'href="/?(checkout|payment-success|payment-fail|manual|trial|preview)\.html' ./*.html; then
+            echo 'Public pages must not link to retired legacy routes.' >&2
+            exit 1
+          fi
+      - name: Verify favicon
         shell: bash
         run: |
           set -euo pipefail
-          grep -q 'name="robots" content="noindex,nofollow,noarchive"' trial.html
-          grep -q 'http-equiv="refresh" content="0;url=/"' trial.html
-          grep -q 'location.replace("/")' trial.html
-      - name: Verify buyer manual remains available
-        shell: bash
-        run: |
-          set -euo pipefail
-          grep -q 'ORDENTORY INVENTORY v1.0.0' manual.html
-          grep -q 'https://api.ordentory.kr/v1/store/installer' manual.html
-          grep -q '1개 사업체 / 최대 2PC' manual.html
-          grep -q 'name="robots" content="noindex,nofollow,noarchive"' manual.html
-          ! grep -q 'http-equiv="refresh"' manual.html
+          test -s favicon.ico
+          head -c 4 favicon.ico | od -An -tx1 | grep -q '00 00 01 00'
       - name: Verify crawler block
         shell: bash
         run: |
