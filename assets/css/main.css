@@ -1710,7 +1710,7 @@ img, video { display: block; max-width: 100%; }
 .product-stage { margin-top:52px; }
 
 /* Source of truth: Desktop frontend/src/style.css final Brand System
-   surface-sidebar #ffffff, primary #125aef, primary-soft #eaf1ff. */
+   surface-sidebar #ffffff, primary #125c57(2026-12-12 대표색), primary-soft #e8f3f1. */
 .hero-mkt-app {
   grid-template-columns:196px minmax(0,1fr);
   min-height:632px;
